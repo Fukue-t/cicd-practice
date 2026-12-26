@@ -4,18 +4,13 @@ on: push
 
 jobs:
   hello:
-    runs-on: ubuntu-latest
+  runs-on: ubuntu-latest
     steps:
       - name: リポジトリのコードを取ってくる
         uses: actions/checkout@v5
         
       - name: あいさつする
         run: echo "Hello, GitHub Actions!"
-
-      - name: わざと失敗する
-        run: |
-          echo "これから失敗します"
-          exit 1
 
       - name: 実行した人とブランチを表示する
         run: |
