@@ -1,6 +1,6 @@
 // tests/math.test.js
 import { describe, it, expect } from 'vitest';
-import { add, subtract } from '../src/math.js';
+import { add, subtract, multiply } from '../src/math.js';
 
 describe('add', () => {
   it('1 + 2 は 3', () => {
@@ -15,5 +15,11 @@ describe('add', () => {
 describe('subtract', () => {
   it('5 - 3 は 2', () => {
     expect(subtract(5, 3)).toBe(2);
+  });
+});
+
+describe('multiply', () => {
+  it('2 * 3 は 6', () => {
+    expect(multiply(2, 3)).toBe(6);
   });
 });
