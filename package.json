@@ -1,0 +1,24 @@
+{
+  "name": "cicd-practice",
+  "version": "1.0.0",
+  "description": "GitHub ActionsとAWSでCI/CDを学ぶ練習リポジトリ\r ## 学習ログ",
+  "main": "index.js",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Fukue-t/cicd-practice.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/Fukue-t/cicd-practice/issues"
+  },
+  "homepage": "https://github.com/Fukue-t/cicd-practice#readme",
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}
