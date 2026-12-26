@@ -1,0 +1,23 @@
+name: Hello
+
+on: push
+
+jobs:
+  hello:
+    runs-on: ubuntu-latest
+    steps:
+      - name: リポジトリのコードを取ってくる
+        uses: actions/checkout@v5
+        
+      - name: あいさつする
+        run: echo "Hello, GitHub Actions!"
+
+      - name: 実行した人とブランチを表示する
+        run: |
+          echo "実行した人: ${{ github.actor }}"
+          echo "ブランチ: ${{ github.ref_name }}"
+
+      - name: runnerの中身を見る
+        run: |
+          pwd
+          ls -la
