@@ -21,6 +21,8 @@
 - 初めてのGitHub Actionsワークフロー（hello.yml）
 - actions/checkout でrunnerにリポジトリを取ってくる
 - わざとCIを失敗させてログを読む（exit 1、YAMLの字下げミス）→コマンドの失敗はstepのログ、書き方の失敗は実行結果の画面に出る
+- 3つのトリガーを持つワークフロー（triggers.yml）を作成し、push / pull_request / workflow_dispatch で動かし分けた
+- Helloを手動実行（workflow_dispatch）だけで動くように変更
 
 ### つまずいたこと（2026-12-26）
 #### PRを間違えてRevertし、mainからpackage.jsonが消えた
@@ -32,3 +34,13 @@
 - 原因：src/math.js に関数を足したが、テストファイルの import に足し忘れた
 - 対応：import { add, subtract, multiply } に追加
 - 学び：関数を作ったら、使う側の import も必ず更新する
+
+#### Helloのトリガー変更でミスし、Revertした
+- 起きたこと：hello.yml を変更したPR #25 をマージしたら、Hello が赤 × になった
+- 対応：#25 を Revert（#26）して元に戻し、新しいブランチ（fix/hello-trigger）で直し直してマージ（#28）
+- 学び：マージ後のミスは、Revertより「新しいブランチで直してPR」のほうが履歴がすっきりする
+
+#### ブランチが消せない（not fully merged）
+- 原因：変更が手元の main に入っていない（pull していない／Revertで取り消した）
+- 対応：git pull してから消す。中身が不要と確認できたときだけ -D で強制削除
+- 学び：-d が断るのは、作業を失わないための安全装置
