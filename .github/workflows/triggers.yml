@@ -1,0 +1,21 @@
+name: Triggers
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      message:
+        description: 表示するメッセージ
+        default: こんにちは
+
+jobs:
+  show-event:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 何がきっかけで動いたか表示する
+        run: |
+          echo "きっかけ: ${{ github.event_name }}"
+          echo "ブランチ: ${{ github.ref_name }}"
+          echo "メッセージ: ${{ inputs.message }}"
