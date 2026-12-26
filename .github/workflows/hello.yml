@@ -6,6 +6,9 @@ jobs:
   hello:
     runs-on: ubuntu-latest
     steps:
+      - name: リポジトリのコードを取ってくる
+        uses: actions/checkout@v5
+        
       - name: あいさつする
         run: echo "Hello, GitHub Actions!"
 
