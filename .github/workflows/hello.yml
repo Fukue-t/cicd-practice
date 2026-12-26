@@ -1,6 +1,6 @@
 name: Hello
 
-on: workflow_dispatch
+on: push
 
 jobs:
   hello:
@@ -9,7 +9,7 @@ jobs:
       - name: リポジトリのコードを取ってくる
         uses: actions/checkout@v5
         
-      - na me: あいさつする
+      - name: あいさつする
         run: echo "Hello, GitHub Actions!"
 
       - name: 実行した人とブランチを表示する
