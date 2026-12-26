@@ -12,6 +12,11 @@ jobs:
       - name: あいさつする
         run: echo "Hello, GitHub Actions!"
 
+      - name: わざと失敗する
+        run: |
+          echo "これから失敗します"
+          exit 1
+
       - name: 実行した人とブランチを表示する
         run: |
           echo "実行した人: ${{ github.actor }}"
