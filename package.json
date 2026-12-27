@@ -1,7 +1,7 @@
 {
   "name": "cicd-practice",
   "version": "1.0.0",
-  "description": "GitHub ActionsとAWSでCI/CDを学ぶ練習リポジトリ\r ## 学習ログ",
+  "description": "GitHub ActionsとAWSでCI/CDを学ぶ練習リポジトリ",
   "main": "index.js",
   "scripts": {
     "test": "vitest run"
@@ -19,6 +19,13 @@
   },
   "homepage": "https://github.com/Fukue-t/cicd-practice#readme",
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
     "vitest": "^5.1.2"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "lint": "eslint ."
   }
 }
