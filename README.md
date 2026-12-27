@@ -1,5 +1,5 @@
 # cicd-practice
-GitHub ActionsとAWSでCI/CDを学ぶ練習リポジトリ
-## 学習ログ
 
-- 1週目: GitとGitHubの基礎(ブランチ、PR、コンフリクト解消を学んだ)
+![CI](https://github.com/Fukue-t/cicd-practice/actions/workflows/ci.yml/badge.svg)
+
+GitHub ActionsとAWSでCI/CDを学ぶ練習リポジトリ
