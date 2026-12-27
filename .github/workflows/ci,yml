@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: リポジトリのコードを取ってくる
+        uses: actions/checkout@v7
+
+      - name: Node.jsを用意する
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: 部品を入れる
+        run: npm ci
+
+      - name: テストを実行する
+        run: npm test
