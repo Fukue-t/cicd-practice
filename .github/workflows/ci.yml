@@ -24,6 +24,9 @@ jobs:
         run: npm run lint       
   test:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [24, 26]
     steps:
       - name: リポジトリのコードを取ってくる
         uses: actions/checkout@v7
@@ -31,7 +34,7 @@ jobs:
       - name: Node.jsを用意する
         uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: ${{ matrix.node-version }}
 
       - name: 部品を入れる
         run: npm ci
