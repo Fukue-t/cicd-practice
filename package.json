@@ -6,7 +6,8 @@
   "scripts": {
     "test": "vitest run",
     "lint": "eslint .",
-    "build": "node scripts/build.js"
+    "build": "node scripts/build.js",
+    "coverage": "vitest run --coverage"
   },
   "repository": {
     "type": "git",
@@ -22,6 +23,7 @@
   "homepage": "https://github.com/Fukue-t/cicd-practice#readme",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.17.0",
     "globals": "^17.15.1",
     "vitest": "^5.1.2"
