@@ -59,3 +59,28 @@
 - 起きたこと：初回のはずの実行で、lint のログに Cache hit が出た
 - 原因：同じ実行の test (26) が先にキャッシュを保存し、少し遅れて動いた lint がそれを使った（キャッシュのキーは package-lock.json だけから作られ、job どうしで共有される）
 - 学び：test (24) の「Failed to save … another job may be creating this cache」は、別の job に保存を譲っただけで失敗ではない
+
+## 2026/12/28
+- package.jsonとlockに差異を発生させ、npm ciのエラーを確認
+- lint → test → buildをneedsでつなぎ、lintが失敗したとき以降がスキップされることを確認
+- カバレッジレポートとビルド結果をArtifactに保存
+- SecretsとVariablesを仮登録し、ログでSecretが伏せ字（***）になるのを確認
+- すべてのワークフローに permissionsを記載し、GitHubに対しての権限を制限
+- Dependabotを設定
+- タグをつけた際にReleaseを自動作成するように設定
+- Expressで /health と/hello を返すAPIを作り、Supertestのテストを追加
+- Dockerfileを作成し、手元でイメージのビルドとコンテナ起動を確認
+- CIでDockerイメージをビルドし、GitHub Container Registry（GHCR）に pushされることを確認
+
+### つまずいたこと
+#### release.ymlが未保存(空)のままになっており、Releaseが失敗し続けた
+- 起きたこと：ActionsのRelease失敗が発生
+- 原因：release.yml を空のまま commit・push していた。中身のないワークフローは書き方のエラーとして、push のたびに失敗になる
+- 対応：fix/Release で中身を書いてマージし、`git push origin --delete v1.0.0` と `git tag -d v1.0.0` でタグを消して、最新の main に付け直した
+- 学び：タグは commit に貼られる名札なので、ワークフローを直したらタグも付け直す必要がある。現場では消さずに v1.0.1 のように次の番号を出すのが基本
+
+#### コンテナが Ctrl + C で止まらなかった
+- 起きたこと：`docker run` で起動したコンテナが、Ctrl + C を押しても止まらなかった
+- 原因：コンテナの中で最初に動くプログラム（PID 1）の Node.js は、止まる処理を書いていないと「止まって」の合図を無視する
+- 対応：別の Git Bash で `docker ps` で ID を確かめ、`docker stop ID` で止めた
+- 学び：`docker run --init` を付けると Ctrl + C で止まる。現場では合図を受けて片付けてから止まる処理（グレースフルシャットダウン）を書くこともある。
