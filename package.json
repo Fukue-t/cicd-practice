@@ -4,7 +4,9 @@
   "description": "GitHub ActionsとAWSでCI/CDを学ぶ練習リポジトリ",
   "main": "index.js",
   "scripts": {
-    "test": "vitest run"
+    "test": "vitest run",
+    "lint": "eslint .",
+    "build": "node scripts/build.js"
   },
   "repository": {
     "type": "git",
@@ -23,9 +25,5 @@
     "eslint": "^10.17.0",
     "globals": "^17.15.1",
     "vitest": "^5.1.2"
-  },
-  "scripts": {
-    "test": "vitest run",
-    "lint": "eslint ."
   }
 }
