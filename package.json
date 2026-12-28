@@ -6,7 +6,6 @@
   "scripts": {
     "test": "vitest run",
     "lint": "eslint .",
-    "build": "node scripts/build.js",
     "coverage": "vitest run --coverage",
     "start": "node src/server.js"
   },
