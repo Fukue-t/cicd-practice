@@ -1,0 +1,53 @@
+name: Terraform plan
+
+on:
+  pull_request:
+    paths: ['infra/**']
+
+permissions:
+  contents: read
+  id-token: write
+  pull-requests: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - name: リポジトリのコードを取ってくる
+        uses: actions/checkout@v7
+
+      - name: Terraform を用意する
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_wrapper: false
+
+      - name: AWS にログインする（OIDC・読み取りだけ）
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.AWS_PLAN_ROLE_ARN }}
+          aws-region: ap-northeast-1
+
+      - name: 書き方をチェックする
+        run: terraform fmt -check
+
+      - name: 初期化する
+        run: terraform init
+
+      - name: plan を実行する
+        run: terraform plan -no-color -lock=false | tee plan.txt
+
+      - name: plan の結果を PR にコメントする
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          {
+            echo '## terraform plan の結果'
+            echo '```'
+            cat plan.txt
+            echo '```'
+          } > comment.md
+          gh pr comment "$PR_NUMBER" --body-file comment.md
