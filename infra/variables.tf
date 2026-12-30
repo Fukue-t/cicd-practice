@@ -1,7 +1,7 @@
 variable "github_repo" {
   type        = string
   description = "OIDC で信用する GitHub リポジトリ（持ち主/名前）"
-  default     = "Fukue-t/cicd-practice"
+  default     = "Fukue-t@364473373/cicd-practice@1486693451"
 }
 
 variable "site_bucket_name" {
