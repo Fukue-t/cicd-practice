@@ -84,3 +84,32 @@
 - 原因：コンテナの中で最初に動くプログラム（PID 1）の Node.js は、止まる処理を書いていないと「止まって」の合図を無視する
 - 対応：別の Git Bash で `docker ps` で ID を確かめ、`docker stop ID` で止めた
 - 学び：`docker run --init` を付けると Ctrl + C で止まる。現場では合図を受けて片付けてから止まる処理（グレースフルシャットダウン）を書くこともある。
+
+## 2026/12/30
+- GHCRのイメージタグ(SHA・latest)を確認
+- GHCRからイメージを取得し、手元で動作確認
+- DependabotにDockerの更新を追加
+- TerraformとAWS CLIを導入し、SSOログイン設定
+- bootstrapでstate用のS3と予算アラートを作成
+- OIDCプロバイダーとIAMロールをTerraformで作成
+- mainマージでS3に静的サイトを自動アップロードするワークフローを作成
+- infra変更時のPRで、terraform planを自動実行し、結果をコメントするワークフローを作成
+
+### つまずいたこと
+#### S3バケット名に大文字を入れてapplyが途中で失敗した
+- 起きたこと：bootstrapのterraform applyで、予算アラートは作られたのに、state用S3だけ作成エラーになった
+- 原因：S3のバケット名は小文字・数字・ハイフンしか使えないのに、ランダムな8文字に大文字が混ざっていた
+- 対応：名前を小文字に直して、もう一度applyした。作成済みの予算はstateに記録されていたので、足りないS3だけが追加された
+- 学び：applyは途中で失敗しても、できた分はstateに残る。直して再実行すれば続きから作られる
+
+#### Deploy siteが「Not authorized to perform sts:AssumeRoleWithWebIdentity」で失敗した
+- 起きたこと：mainへのマージでDeploy siteが動いたが、AWSにログインするステップで12回リトライして失敗した。Secretの入れ直しでは直らなかった
+- 原因：2026年7月15日以降に作られたリポジトリは、OIDCのsubに所有者IDとリポジトリIDが入る（repo:持ち主@ID/リポジトリ@ID:…）。信頼ポリシーは古い形（repo:Fukue-t/cicd-practice:…）のままだった
+- 対応：aws iam get-roleで信頼ポリシーを確認し、curlでGitHub APIから2つのIDを調べた。variables.tfのgithub_repoを新しい形にして、PR→マージ→applyした
+- 学び：エラーの意味から、AWS側の条件を順に確かめる。仕様は変わることがあるので、動かないときは最新の情報を調べる。
+
+#### terraform-plan の「書き方をチェックする」で s3.tf が落ちた
+- 起きたこと：PRのTerraform planが、terraform fmt -checkのステップで「s3.tf」「exit code 3」と出て失敗した
+- 原因：tagsを追加したときに、= の位置などの書き方がそろっていなかった
+- 対応：手元でterraform fmtを実行して自動で直し、commit・pushした
+- 学び：push前にterraform fmtをかける習慣をつける。
