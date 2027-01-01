@@ -2,7 +2,7 @@ name: Terraform plan
 
 on:
   pull_request:
-    paths: ['infra/**']
+    paths: ['infra/**', 'app-infra/**']
 
 permissions:
   contents: read
@@ -12,9 +12,13 @@ permissions:
 jobs:
   plan:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: [infra, app-infra]
     defaults:
       run:
-        working-directory: infra
+        working-directory: ${{ matrix.dir }}
     steps:
       - name: リポジトリのコードを取ってくる
         uses: actions/checkout@v7
@@ -45,7 +49,7 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           {
-            echo '## terraform plan の結果'
+            echo "## terraform plan の結果（${{ matrix.dir }}）"
             echo '```'
             cat plan.txt
             echo '```'
