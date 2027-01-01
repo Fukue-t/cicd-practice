@@ -10,3 +10,7 @@ app.get('/hello', (req, res) => {
   const name = req.query.name ?? 'world';
   res.json({ message: `Hello, ${name}!` });
 });
+
+app.get('/version', (req, res) => {
+  res.json({ version: '2' });
+});

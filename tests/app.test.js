@@ -18,4 +18,11 @@ describe('API', () => {
     const res = await request(app).get('/hello');
     expect(res.body.message).toBe('Hello, world!');
   });
+  
+    it('GET /version は version を返す', async () => {
+    const res = await request(app).get('/version');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ version: '2' });
+  });
+  
 });
