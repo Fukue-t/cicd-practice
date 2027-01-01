@@ -49,3 +49,115 @@ jobs:
           docker build -t "$IMAGE:$IMAGE_TAG" -t "$IMAGE:latest" .
           docker push "$IMAGE:$IMAGE_TAG"
           docker push "$IMAGE:latest"
+
+  deploy-staging:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: ${{ vars.APP_URL }}
+    steps:
+      - name: AWS にログインする（OIDC）
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.AWS_ECS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: ECR にログインする（イメージの住所を知るため）
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: 今のタスク定義を取ってくる
+        run: |
+          aws ecs describe-task-definition --task-definition cicd-practice \
+            --query taskDefinition \
+          | jq 'del(.taskDefinitionArn, .revision, .status, .requiresAttributes, .compatibilities, .registeredAt, .registeredBy)' \
+          > task-definition.json
+
+      - name: タスク定義のイメージを今回のものに差し替える
+        id: render
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: task-definition.json
+          container-name: app
+          image: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
+
+      - name: ECS にデプロイする
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.render.outputs.task-definition }}
+          cluster: cicd-practice
+          service: cicd-practice-staging
+          wait-for-service-stability: true
+
+      - name: スモークテスト（/health が 200 を返すか）
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          for i in 1 2 3 4 5 6; do
+            if curl -fsS "$APP_URL/health"; then
+              echo ""
+              echo "OK: /health が応答しました"
+              exit 0
+            fi
+            echo "まだ応答がありません。10秒待ちます（$i/6）"
+            sleep 10
+          done
+          echo "NG: /health が応答しませんでした"
+          exit 1
+
+  deploy-production:
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.APP_URL }}
+    steps:
+      - name: AWS にログインする（OIDC）
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.AWS_ECS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: ECR にログインする（イメージの住所を知るため）
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: 今のタスク定義を取ってくる
+        run: |
+          aws ecs describe-task-definition --task-definition cicd-practice \
+            --query taskDefinition \
+          | jq 'del(.taskDefinitionArn, .revision, .status, .requiresAttributes, .compatibilities, .registeredAt, .registeredBy)' \
+          > task-definition.json
+
+      - name: タスク定義のイメージを今回のものに差し替える
+        id: render
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: task-definition.json
+          container-name: app
+          image: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
+
+      - name: ECS にデプロイする
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.render.outputs.task-definition }}
+          cluster: cicd-practice
+          service: cicd-practice-production
+          wait-for-service-stability: true
+
+      - name: スモークテスト（/health が 200 を返すか）
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          for i in 1 2 3 4 5 6; do
+            if curl -fsS "$APP_URL/health"; then
+              echo ""
+              echo "OK: /health が応答しました"
+              exit 0
+            fi
+            echo "まだ応答がありません。10秒待ちます（$i/6）"
+            sleep 10
+          done
+          echo "NG: /health が応答しませんでした"
+          exit 1
