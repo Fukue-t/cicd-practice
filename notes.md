@@ -113,3 +113,44 @@
 - 原因：tagsを追加したときに、= の位置などの書き方がそろっていなかった
 - 対応：手元でterraform fmtを実行して自動で直し、commit・pushした
 - 学び：push前にterraform fmtをかける習慣をつける。
+
+## 2027/1/1
+app-infra/ に ECR と GitHub 用ロールを作る
+イメージをCIでビルドしてECRにpush
+ECR・ECS Fargate・ALBをTerraformで作成
+Environmentsと承認フローを追加
+変更を出して、元に戻す動作確認（ロールバック）
+terraform destroyでリソースを削除
+
+### つまずいたこと
+#### productionの承認なしでデプロイが進んだ
+- 起きたこと：deploy-ecsを動かしたら、承認ボタンを押していないのにdeploy-productionまで緑になった
+- 原因：EnvironmentsのproductionでRequired reviewersにチェックを入れたが、「Save protection rules」を押していなかったため、承認ルールが保存されていなかった
+- 対応：Required reviewersを設定し直してSave protection rulesを押した。Environments一覧にprotection ruleが表示されることを確認した
+- 学び：Deployment branchesは選んだ時点で保存されるが、protection rulesは保存ボタンが必要。設定した後は一覧画面で反映されているか確かめる
+
+#### コミットメッセージが Windows のパスに変わった
+- 起きたこと：`git commit -m "/version を追加"`としたら、メッセージが`C:/Program Files/Git/version を追加`になった
+- 原因：Git Bash は`/`で始まる引数をLinux風のパスとみなし、Windows のパスに変換する
+- 対応：気づいたのがpush後だったため、コミットはそのままにし、PRのタイトルと本文を正しく修正
+- 学び：Git Bash では、`/`で始まる文字列を引数に渡すとWindowsのパスに変換されることがある。コミットメッセージは`/`以外の文字から始めるpush前なら`git commit --amend`で直せる。
+
+
+## 2027/1/2
+CodeQL（コードのスキャン）を追加
+Trivy（コンテナのスキャン）を追加し、SHAを固定
+ECSのBlue/Greenデプロイを試し、ロールバック時の挙動も確認
+READMEの仕上げ(構成図、工夫した点、つまずいた点など)
+
+### つまずいたこと
+#### version4のPRでコンフリクトが起きた
+- 起きたこと：`/version`を'4'にしたPRでコンフリクトが起きた
+- 原因：version3がマージされる前の古いmainからブランチを作ったため、同じ行を両方で変えていた
+- 対応：PRを閉じ、最新のmainから作り直して'3'→'4'に変えた
+- 学び：改めて、ブランチを作る前に、mainに戻ってpullを徹底する
+
+#### DeployのbuildがAssumeRoleで失敗した
+- 起きたこと：app-infraを作り直している途中でDeploy to ECSをRun workflowしており、buildが`Not authorized to perform sts:AssumeRoleWithWebIdentity`で失敗した
+- 原因：terraform applyが終わる前に動かしたため、デプロイ用のIAMロールがまだ作成されていなかった
+- 対応：applyの完了（`Apply complete!`が出る）を待ってから、Re-run all jobsした
+- 学び：applyが完了してから、Terraformで作成したものを利用という順番を徹底する。エラーの中身だけでなく、今AWSに何が作成されているのかも確認する。
