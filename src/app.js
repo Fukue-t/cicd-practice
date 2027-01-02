@@ -12,5 +12,5 @@ app.get('/hello', (req, res) => {
 });
 
 app.get('/version', (req, res) => {
-  res.json({ version: '3' });
+  res.json({ version: '4' });
 });
