@@ -59,6 +59,12 @@ resource "aws_ecs_service" "app" {
     target_group_arn = aws_lb_target_group.app[each.key].arn
     container_name   = "app"
     container_port   = 3000
+
+    advanced_configuration {
+      alternate_target_group_arn = aws_lb_target_group.green[each.key].arn
+      production_listener_rule   = aws_lb_listener_rule.app[each.key].arn
+      role_arn                   = aws_iam_role.ecs_infrastructure.arn
+    }
   }
 
   deployment_circuit_breaker {
@@ -66,7 +72,12 @@ resource "aws_ecs_service" "app" {
     rollback = true
   }
 
-  depends_on = [aws_lb_listener.app]
+  deployment_configuration {
+    strategy             = "BLUE_GREEN"
+    bake_time_in_minutes = 5
+  }
+
+  depends_on = [aws_lb_listener.app, aws_lb_listener_rule.app]
 
   lifecycle {
     ignore_changes = [task_definition]
