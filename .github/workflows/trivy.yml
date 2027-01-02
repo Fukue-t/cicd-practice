@@ -29,7 +29,7 @@ jobs:
         run: docker build -t cicd-practice:scan .
 
       - name: Trivy で調べて、結果を SARIF に保存する
-        uses: aquasecurity/trivy-action@<SHA> # v0.35.0
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # v0.35.0
         with:
           image-ref: cicd-practice:scan
           format: sarif
@@ -45,7 +45,7 @@ jobs:
           category: trivy
 
       - name: CRITICAL があればジョブを失敗させる
-        uses: aquasecurity/trivy-action@<SHA> # v0.35.0
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # v0.35.0
         with:
           image-ref: cicd-practice:scan
           format: table
