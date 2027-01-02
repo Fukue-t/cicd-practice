@@ -14,3 +14,8 @@ app.get('/hello', (req, res) => {
 app.get('/version', (req, res) => {
   res.json({ version: '2' });
 });
+
+// ⚠️ わざと危ない書き方（あとで消す）
+app.get('/greet', (req, res) => {
+  res.send(`<h1>Hello, ${req.query.name}!</h1>`);
+});
