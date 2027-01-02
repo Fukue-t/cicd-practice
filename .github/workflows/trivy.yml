@@ -1,0 +1,54 @@
+name: Container scan
+
+on:
+  pull_request:
+    paths:
+      - 'Dockerfile'
+      - 'package*.json'
+      - 'src/**'
+      - '.github/workflows/trivy.yml'
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 0 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: イメージをビルドする（push はしない）
+        run: docker build -t cicd-practice:scan .
+
+      - name: Trivy で調べて、結果を SARIF に保存する
+        uses: aquasecurity/trivy-action@<SHA> # v0.35.0
+        with:
+          image-ref: cicd-practice:scan
+          format: sarif
+          output: trivy-results.sarif
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+
+      - name: 結果を Security タブに送る
+        if: always()
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: trivy-results.sarif
+          category: trivy
+
+      - name: CRITICAL があればジョブを失敗させる
+        uses: aquasecurity/trivy-action@<SHA> # v0.35.0
+        with:
+          image-ref: cicd-practice:scan
+          format: table
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
