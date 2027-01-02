@@ -1,0 +1,7 @@
+# このファイルをterraform.tfvarsにコピーして、値を書き換えてください
+
+# stateを置くS3バケットの名前。S3のバケット名は世界で1つだけなので、自分用の名前に変える
+state_bucket_name ="example-cicd-practice-tfstate"
+
+# 予算を超えたときの通知先
+budget_email      ="you@example.com"
